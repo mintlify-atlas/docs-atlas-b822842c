@@ -1,0 +1,85 @@
+{
+  "projectType": "frontend",
+  "projectName": "Television Simulator '99",
+  "projectDescription": "A browser-based simulator of a 1990s hotel television complete with a scrolling Prevue Channel-style program guide, YouTube video playback, retro CRT styling, and an XML-driven channel listings system.",
+  "theme": "willow",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#090909",
+  "darkColor": "#bbbbbb",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "quickstart",
+          "project-structure"
+        ]
+      },
+      {
+        "group": "Core Concepts",
+        "pages": [
+          "concepts/tv-class",
+          "concepts/channel-system",
+          "concepts/guide-xml",
+          "concepts/youtube-integration"
+        ]
+      },
+      {
+        "group": "Customization",
+        "pages": [
+          "customization/adding-channels",
+          "customization/guide-data",
+          "customization/styling"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/tv-api",
+          "reference/channel-api",
+          "reference/helpers-api",
+          "reference/xml-schema"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Retro CRT television UI with scanline overlay and VCR/Prevue channel fonts",
+    "XML-driven channel listings grid (guide.xml) with timeslot-based scheduling",
+    "YouTube IFrame API integration for embedded video playback per channel",
+    "Scrolling marquee program guide inspired by the 1990s Prevue Channel",
+    "Mute/unmute controls and on-screen TV messages",
+    "Extensible channel class system — create new channels by extending the base Channel class",
+    "Responsive scaling for different viewport sizes",
+    "Docker image available for self-hosting"
+  ],
+  "publicApiSurface": [
+    "class TV — constructor(maxWidth, maxHeight, warmupTime, firstStart)",
+    "TV.startUp() — bootstraps the application and loads guide data",
+    "TV.showChannel(number, callback) — switches to the specified channel number",
+    "TV.toggleMute() / TV.mute() / TV.unmute() — controls video mute state",
+    "TV.handleResize() — scales the TV element to fit the viewport",
+    "class Channel — base class constructor(container, guideData)",
+    "Channel.show() — lifecycle hook called when channel becomes active",
+    "Channel.teardown() — lifecycle hook for cleanup when switching channels",
+    "Channel.ready() — lifecycle hook called after the channel fade-in completes",
+    "class Channel12 extends Channel — built-in Prevue Channel implementation",
+    "Channel12.generateListing(listing, colspan) — renders a single program cell",
+    "Channel12.getFirstListing(listings, timeslot) — finds program for a given timeslot",
+    "Channel12.nextAd() — cycles the rotating ad panel",
+    "class YouTubeApi — static helpers for YouTube IFrame API",
+    "YouTubeApi.loadYouTubeAPI() — injects the YouTube IFrame script",
+    "YouTubeApi.restartVideo(player) — stops and replays a video",
+    "YouTubeApi.stopVideo(player) — stops playback",
+    "YouTubeApi.toggleMuteVideo(player) — toggles mute state, returns new muted boolean",
+    "YouTubeApi.muteVideo(player) / YouTubeApi.unmuteVideo(player)",
+    "class Helpers — static utility methods",
+    "Helpers.isMobile() — returns object with per-platform mobile detection functions",
+    "Helpers.padLeft(nr, n, str) — zero-pads a number to n digits",
+    "Helpers.loadScript(scriptUrl) — dynamically injects a script tag, returns Promise",
+    "data/guide.xml — XML schema for channels, listings, ads, and notices",
+    "channels/{NNN}/layout.html — per-channel HTML template",
+    "channels/{NNN}/script.js — per-channel JavaScript class"
+  ]
+}

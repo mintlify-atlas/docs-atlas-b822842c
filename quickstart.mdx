@@ -1,47 +1,117 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Television Simulator '99"
+sidebarTitle: "Quickstart"
+description: "Serve Television Simulator '99 locally with any static HTTP server in under two minutes — no build step, no package manager, no configuration required."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks you through cloning the repository and getting the simulator running in your browser. Because Television Simulator '99 is a collection of plain static files — HTML, pre-compiled CSS, and vanilla JavaScript — you only need a simple HTTP server to serve them. There is no build step, no `npm install`, and no configuration file to edit before the TV turns on.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+<Step title="Prerequisites">
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+You need a tool that can serve static files over HTTP. Any of the following work:
 
-    ```bash
-    your-cli start
-    ```
-  </Step>
+- **Python 3** (ships with macOS and most Linux distributions)
+- **Node.js** with `npx serve` (available wherever Node is installed)
+- Any other local HTTP server (VS Code Live Server, Apache, nginx, Caddy, etc.)
+
+The simulator uses the **YouTube IFrame API**, which requires a network connection — the embedded player will not initialise if the page is opened directly as a `file://` URL.
+
+<Note>
+  No build step is required. The repository ships with a pre-compiled `css/site.css`, so you do not need `node-sass`, Sass, or any other toolchain to run the project. SCSS source files are included only if you want to customise the styles.
+</Note>
+</Step>
+
+<Step title="Clone the Repository">
+
+Clone the project from GitHub using the command below, then move into the project directory:
+
+```bash
+git clone https://github.com/zshall/program-guide.git
+cd program-guide
+```
+
+Alternatively, download a ZIP archive from the [GitHub Releases page](https://github.com/zshall/program-guide/releases) and extract it.
+
+</Step>
+
+<Step title="Start a Local HTTP Server">
+
+Serve the files from the root of the repository. Choose whichever tool you have available:
+
+<CodeGroup>
+
+```bash Python
+python3 -m http.server 8080
+```
+
+```bash npx serve
+npx serve .
+```
+
+</CodeGroup>
+
+`python3 -m http.server` binds to port 8080 by default. `npx serve` binds to port 3000 (or the next available port) and prints the exact URL to the terminal.
+
+</Step>
+
+<Step title="Open the Simulator in Your Browser">
+
+Navigate to the address printed by your server:
+
+- **Python:** [http://localhost:8080](http://localhost:8080)
+- **npx serve:** [http://localhost:3000](http://localhost:3000)
+
+The page loads `index.html`, which is the sole entry point for the application.
+
+</Step>
+
+<Step title="Watch the TV Boot Up">
+
+The simulator starts automatically. Here is what happens in sequence:
+
+1. The YouTube IFrame API script is injected into the page head by `YouTubeApi.loadYouTubeAPI()`.
+2. Once the API fires `onYouTubeIframeAPIReady`, the `TV` class fetches `data/guide.xml` via `$.ajax`.
+3. `guide.xml` is parsed and the channel marked `default` and `watchable` — **Channel 12 (PRV)** — is selected automatically.
+4. `channels/012/layout.html` is loaded into the screen area and `Channel12.show()` initialises the YouTube player, the scrolling marquee, and the live program grid.
+5. The screen fades in over the 3-second warmup interval defined in the `TV` constructor.
+
+The channel number briefly appears in the top-right corner of the screen, just like a real TV. Click the small button on the TV bezel to toggle the credits overlay, and click the mute button to silence the video.
+
+</Step>
+
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Running with Docker
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+<Tip>
+  The official Docker image is the fastest way to share the simulator with others or deploy it to a server — no local toolchain required.
 </Tip>
+
+Pull the image from Docker Hub and run it with a single command:
+
+```bash
+docker pull zshall/television-simulator
+docker run -p 8080:80 zshall/television-simulator
+```
+
+Then open [http://localhost:8080](http://localhost:8080) in your browser. The container serves the static files over port 80 internally; the `-p 8080:80` flag maps that to port 8080 on your host.
+
+## Customising the Channel Listings
+
+All channel data — show names, timeslots, notices, and ad copy — lives in `data/guide.xml`. Open the file in any text editor and you will find clearly structured `<channel>`, `<listing>`, `<notice>`, and `<ad>` elements. Edit the existing entries or add your own channels and the guide grid will reflect your changes immediately on the next page load.
+
+```xml
+<!-- data/guide.xml excerpt -->
+<channel number="3" name="KCBS">
+  <notice>The Greenhill County public offices will be closed Monday, May 3, 1999.</notice>
+  <listing timeslot="19" type="1">News</listing>
+  <listing timeslot="20" type="1">Bold and the Beautiful</listing>
+</channel>
+```
+
+For next steps, see:
+
+- [Adding Channels](/customization/adding-channels) — create a new channel class and layout
+- [Guide XML Reference](/customization/guide-data) — full reference for every XML element and attribute

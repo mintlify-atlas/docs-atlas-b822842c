@@ -1,0 +1,223 @@
+---
+title: "guide.xml Schema Reference for Program Listings"
+sidebarTitle: "XML Schema"
+description: "Complete reference for every element and attribute in the guide.xml format used by Television Simulator '99, including channels, listings, ads, notices, and timeslot mapping."
+---
+
+`data/guide.xml` is the data layer for the entire simulator. Every channel entry, program listing, advertisement, and station notice that appears in the on-screen guide grid is driven by this single XML file. `TV.startUp()` fetches it via `$.ajax` after the YouTube IFrame API is ready, parses it with `$.parseXML`, and stores the result in `window.guideData`. Channel implementations query this document using jQuery's `.find()` to render their UI.
+
+## Root Element
+
+```xml
+<guide>
+  ...
+</guide>
+```
+
+The document root. All other elements are children or descendants of `<guide>`.
+
+---
+
+## `<videos>`
+
+```xml
+<videos>
+  <video id="YOUTUBE_ID" />
+</videos>
+```
+
+Contains one or more `<video>` elements. Each `<video>` carries an `id` attribute set to a YouTube video ID. Channel12 reads the first video ID directly in its `show()` method to initialize the `YT.Player`.
+
+```xml
+<videos>
+  <video id="oemoqEuJdFE" />
+</videos>
+```
+
+---
+
+## `<ads>`
+
+The `<ads>` block contains rotating advertisement content displayed in the left panel of the Channel12 layout. Each `<ad>` element represents one slide in the rotation.
+
+```xml
+<ads>
+  <ad duration="30">
+    <p>HBO<br />12 months $10.95 / mo.</p>
+    <p>Sign up today!<br />1-800-555-9485</p>
+  </ad>
+  <ad duration="30">
+    <p>Showtime Value Package<br/>Showtime, Sundance &amp; Movie Channel</p>
+    <p>$10.95 / mo.<br/>1-800-555-9485</p>
+  </ad>
+</ads>
+```
+
+### `<ad>` attributes
+
+<ParamField path="duration" type="integer">
+  How long this ad is displayed before fading to the next, in seconds. If omitted, `Channel12.defaultAdDuration` (30) is used.
+</ParamField>
+
+The element's inner content is raw HTML markup that is injected directly into the ad panel's `.inner-box` via jQuery `.html()`. Any valid HTML — including `<p>`, `<br />`, `<strong>`, and HTML entities — is supported.
+
+<Note>
+  If `adList` contains 0 entries, Channel12 displays "THIS SPACE FOR RENT" in place of ads. If `adList` contains exactly 1 entry, `nextAd()` returns immediately without advancing, so the single ad stays on screen indefinitely. The rotation cycle requires at least 2 ads.
+</Note>
+
+---
+
+## `<channel>`
+
+Each `<channel>` element represents one row in the program guide grid. A channel may contain `<notice>` elements and/or `<listing>` elements.
+
+```xml
+<channel number="3" name="KCBS" watchable="watchable">
+  <notice>Public offices closed Monday for renovation.</notice>
+  <listing timeslot="19" type="1">News</listing>
+  <listing timeslot="20" type="1" rating="TV-PG">Bold and the Beautiful</listing>
+</channel>
+```
+
+### `<channel>` attributes
+
+<ParamField path="number" type="string" required>
+  The channel number. Must match the numeric suffix of the corresponding JavaScript class name — e.g., `number="12"` maps to the `Channel12` class registered in `TV.classes`. Also used as the `channels/{padded-number}/` directory name for layout HTML.
+</ParamField>
+
+<ParamField path="name" type="string" required>
+  Short station identifier shown in the leftmost cell of the channel's grid row (e.g., `"PRV"`, `"KCBS"`, `"CNN"`). Truncation is handled by the CSS stylesheet.
+</ParamField>
+
+<ParamField path="watchable" type="string">
+  Presence of this attribute (any value) means the channel appears as a data row in the listings grid. Channels without `watchable` are omitted from grid rows but their `<notice>` children still render. Channel12 itself has `watchable="watchable"` so it appears in its own listing grid.
+</ParamField>
+
+<ParamField path="default" type="string">
+  Presence of this attribute marks this channel as the one loaded at startup. `TV.startUp()` queries `channel[watchable][default]` and passes the first match's `number` to `showChannel`. Only the first matching element is used.
+</ParamField>
+
+<ParamField path="noticeonly" type="string">
+  Presence of this attribute causes Channel12 to skip the channel's data row entirely (no channel number cell, no listing cells), but still render any `<notice>` children as full-width banner rows. Used for decorative header and footer banners.
+</ParamField>
+
+<Warning>
+  The `default` channel must have its `Channel` subclass registered in `TV.classes` inside `js/core/tv.js`. If `number="12"` is marked `default` but `Channel12` is not in `this.classes`, `showChannel` will throw a `TypeError` at startup.
+</Warning>
+
+---
+
+## `<notice>`
+
+```xml
+<notice>The Greenhill County public offices will be closed Monday.</notice>
+```
+
+Can appear inside any `<channel>` element, regardless of whether the channel has `watchable` or `noticeonly`. Renders as a full-width red banner row spanning all four table columns (the channel box plus three listing columns). HTML content inside `<notice>` is rendered via `.html()`, so markup is supported.
+
+---
+
+## `<listing>`
+
+```xml
+<listing timeslot="33" type="movie" rating="TV-PG">
+  "A Christmas Story" (1983) Peter Billingsley, Darren McGavin. (1 hr 38 min)
+</listing>
+```
+
+Defines a single program entry for a channel. The element's text content is used as the program title displayed in the grid cell.
+
+### `<listing>` attributes
+
+<ParamField path="timeslot" type="integer" required>
+  Half-hour index counting from midnight. `0` = 12:00 AM, `1` = 12:30 AM, `2` = 1:00 AM, and so on. See the timeslot reference table below.
+</ParamField>
+
+<ParamField path="type" type="string">
+  Controls cell styling. `"1"` is standard programming (default grid styling). `"movie"` applies the `.movie` CSS class, which renders a blue gradient cell background. Other values (e.g., `"9"` seen in several channels) are stored but not currently styled differently in the UI.
+</ParamField>
+
+<ParamField path="rating" type="string">
+  Content rating string. Any value is valid — the original data uses `G`, `TV-Y`, `TV-PG`, `TV-MA`, `PG-13`, `R`, and `adult`. Currently stored in the XML but not visually rendered in the grid cells.
+</ParamField>
+
+<ParamField path="continuous" type="string">
+  When set to `"continuous"`, indicates the program runs through multiple timeslot columns without a separate listing at each boundary. `getFirstListing` will keep returning this same listing for adjacent slots, and `show()` will assign a wider `colspan` to the generated cell.
+</ParamField>
+
+<ParamField path="data2">
+  Internal data field from the original Prevue Channel data format. Not rendered in the current UI.
+</ParamField>
+
+<ParamField path="data3">
+  Internal data field from the original Prevue Channel data format. Not rendered in the current UI.
+</ParamField>
+
+<ParamField path="data4">
+  Internal data field from the original Prevue Channel data format. Not rendered in the current UI.
+</ParamField>
+
+---
+
+## Timeslot Reference
+
+Each timeslot unit represents one 30-minute interval from midnight. The Channel12 grid defaults to showing `curTsStart = 19` as its first column.
+
+| Timeslot | Time |
+|---|---|
+| 0 | 12:00 AM |
+| 1 | 12:30 AM |
+| 6 | 3:00 AM |
+| 12 | 6:00 AM |
+| 18 | 9:00 AM |
+| 19 | 9:30 AM |
+| 24 | 12:00 PM (Noon) |
+| 30 | 3:00 PM |
+| 33 | 4:30 PM |
+| 36 | 6:00 PM |
+| 39 | 7:30 PM |
+| 41 | 8:30 PM |
+| 42 | 9:00 PM |
+| 44 | 10:00 PM |
+| 46 | 11:00 PM |
+| 48 | 12:00 AM (next day) |
+
+---
+
+## Complete Example
+
+A well-formed `guide.xml` demonstrating all supported elements and attributes:
+
+```xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<guide>
+  <videos>
+    <video id="9NSVU4Gv_wA" />
+  </videos>
+  <ads>
+    <ad duration="30">
+      <p>HBO<br />12 months $10.95 / mo.</p>
+      <p>Sign up today!<br />1-800-555-9485</p>
+    </ad>
+  </ads>
+  <channel number="5" name="MYCH5" watchable="watchable">
+    <notice>Welcome to My Channel 5!</notice>
+    <listing timeslot="33" type="1" rating="TV-PG">Evening News</listing>
+    <listing timeslot="35" type="movie" rating="PG">Classic Movie (1985)</listing>
+  </channel>
+  <channel number="12" name="PRV" default="default" watchable="watchable">
+    <listing timeslot="1" type="1" continuous="continuous">Prevue Channel</listing>
+  </channel>
+  <channel noticeonly="noticeonly">
+    <notice>Greenhill Cable TV</notice>
+  </channel>
+</guide>
+```
+
+<Warning>
+  The channel with `default="default"` must also have `watchable="watchable"` for the startup query `channel[watchable][default]` to find it. A channel marked `default` but not `watchable` will be ignored and no channel will load at startup.
+</Warning>
+
+<Note>
+  The final `<channel noticeonly="noticeonly">` at the end of the real `guide.xml` — containing `<notice>TS99 Networks, Inc</notice>` — is purely decorative. It renders as a footer banner row at the bottom of the listings grid but contributes no program data. This pattern is also used at the top of the grid to display header messages or service announcements across all channels.
+</Note>
