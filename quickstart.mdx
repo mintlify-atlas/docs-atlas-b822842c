@@ -1,5 +1,5 @@
 ---
-title: "Get Started with Television Simulator '99"
+title: "Quickstart: Run Television Simulator '99 in Minutes"
 sidebarTitle: "Quickstart"
 description: "Serve Television Simulator '99 locally with any static HTTP server in under two minutes — no build step, no package manager, no configuration required."
 ---
@@ -52,7 +52,7 @@ npx serve .
 
 </CodeGroup>
 
-`python3 -m http.server` binds to port 8080 by default. `npx serve` binds to port 3000 (or the next available port) and prints the exact URL to the terminal.
+`python3 -m http.server 8080` starts a server on port 8080 (the port is explicit in the command; Python's built-in server defaults to 8000 when no port is given). `npx serve` binds to port 3000 (or the next available port) and prints the exact URL to the terminal.
 
 </Step>
 

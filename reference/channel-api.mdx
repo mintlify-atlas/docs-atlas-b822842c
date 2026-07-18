@@ -1,7 +1,7 @@
 ---
 title: "Channel Base Class and Channel12 API Reference"
 sidebarTitle: "Channel API"
-description: "Full API reference for the Channel base class and the built-in Channel12 Prevue Channel implementation, covering all methods, properties, and the timeslot grid logic."
+description: "API reference for the Channel base class and Channel12: lifecycle methods, timer management, the ad cycle, and the three-column listings grid logic."
 ---
 
 `Channel` is the abstract base class that all simulator channels extend. It lives in `js/helpers/channel.js` and provides the shared constructor, timer-management infrastructure, and lifecycle hooks (`show`, `teardown`, `ready`). `Channel12`, defined in `channels/012/script.js`, is the only built-in concrete implementation — it renders the Prevue Channel grid, drives a YouTube player, and cycles through rotating advertisements.
@@ -110,7 +110,7 @@ channel12.show(): void
 Overrides the base `show()`. Performs all Channel12 setup in sequence:
 
 1. Calls `super.show()`.
-2. Creates a `YT.Player` instance targeting the `#ytplayer` element from `layout.html`, with `autoplay: 1`, `controls: 0`, and `rel: 0`.
+2. Creates a `YT.Player` instance targeting the `#ytplayer` element from `layout.html`, hardcoded to `videoId: '9NSVU4Gv_wA'`, with `autoplay: 1`, `controls: 0`, and `rel: 0`.
 3. Activates the jQuery marquee plugin on the `<marquee>` element and re-queries all container sub-elements (required because the marquee plugin replaces DOM nodes).
 4. Starts `this.intervals.timeInterval` (1-second tick) to update the real-time clock, hour headers, and date display using `moment.js`.
 5. Empties `#listing-grid` and rebuilds it by iterating all `<channel>` elements in `guideData`: renders `<notice>` rows, skips `noticeonly` channels for data rows, and calls `generateListing` for each of the three visible timeslot columns.

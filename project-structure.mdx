@@ -1,5 +1,5 @@
 ---
-title: "Project Structure and File Layout"
+title: "Television Simulator '99 File and Directory Layout"
 sidebarTitle: "Project Structure"
 description: "A tour of every directory and file in the Television Simulator '99 repository, explaining what each piece does and how they fit together at runtime."
 ---
@@ -21,7 +21,8 @@ program-guide/
 │   └── guide.xml     # channel listings, ads, notices
 ├── img/
 │   ├── backdrop.png
-│   └── tv.png
+│   ├── tv.png
+│   └── tvsim-ogimg.png
 ├── js/
 │   ├── core/
 │   │   └── tv.js     # TV class — application bootstrap
@@ -88,9 +89,9 @@ Channel 12 (`channels/012/`) is the only built-in channel. Its `layout.html` def
 
 `css/site.css` is the compiled output of `scss/site.scss`. It is the only stylesheet linked by `index.html`. The `css/fonts/` subdirectory contains three typefaces that are referenced by `@font-face` declarations in `site.scss`:
 
-- **`PrevueGrid.ttf`** — the grid font used for channel numbers, call signs, and listing text in the guide
-- **`PrevueList.ttf`** — a companion Prevue font used for list-style elements
-- **`VCR_OSD.ttf`** — the VCR on-screen display font used for the real-time clock and channel number overlay
+- **`PrevueGrid.ttf`** — the grid font used for channel numbers, call signs, and listing text in the guide; declared as the `PrevueGrid` font-family in `scss/site.scss`
+- **`PrevueList.ttf`** — a companion Prevue font bundled in the repository (not currently referenced by any `@font-face` declaration)
+- **`VCR_OSD.ttf`** — the VCR on-screen display font used for the real-time clock and channel number overlay; declared as the `VCR` font-family in `scss/site.scss`
 
 These fonts were recreated from authentic Prevue Channel hardware by members of the Prevue Guide preservation community.
 
@@ -129,6 +130,7 @@ The `default` and `watchable` attributes on the `<channel>` element tell the `TV
 |---|---|
 | `tv.png` | The CRT television bezel overlay, rendered on top of the screen area using `img.tv-mask`. The `.screen` div sits behind it, sized to align with the transparent screen area of the PNG. |
 | `backdrop.png` | A background texture image rendered behind the TV frame. |
+| `tvsim-ogimg.png` | The Open Graph social preview image referenced in `index.html`'s `og:image` meta tag. |
 
 ## `js/` — Application JavaScript
 

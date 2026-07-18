@@ -1,7 +1,7 @@
 ---
-title: "Customizing the CRT Look and Visual Style"
+title: "Customizing the CRT Look and Visual Style of TV Sim '99"
 sidebarTitle: "Styling"
-description: "How to modify Television Simulator's CRT aesthetics using SCSS variables, custom fonts, the scanlines effect, TV screen dimensions, and per-channel stylesheets."
+description: "Modify Television Simulator's CRT look using SCSS variables, custom fonts, the scanlines overlay, TV screen dimensions, and per-channel stylesheets."
 ---
 
 Television Simulator '99 uses SCSS for all visual styling, compiled to a single output file at `css/site.css`. The SCSS source is organised into a main entry point that imports partials for the TV chrome, the scanlines overlay, and individual channel layouts. To change colours, fonts, screen dimensions, or per-channel visuals, you edit the SCSS source and recompile — the browser always reads the compiled `css/site.css`.
@@ -122,7 +122,7 @@ scale = Math.min(width / this.maxWidth, height / this.maxHeight);
 $('.tv').css({ 'transform': 'scale(' + scale + ')' });
 ```
 
-The default `maxWidth` is `1200` and `maxHeight` is `1000`, passed to the `TV` constructor in `index.html`. To change the base canvas size you would need to modify both the SCSS dimensions and the constructor arguments together.
+The default `maxWidth` is `1200` and `maxHeight` is `1000`, which are the constructor defaults for the `TV` class in `tv.js`. Note that `maxHeight` (`1000`) is intentionally larger than the actual CSS height of the `.tv` element (`900px`). These two values serve different purposes: the SCSS `height: 900px` sets the physical canvas size, while `maxHeight` is the threshold used in the scale calculation. You would need to update both values together if you change the canvas height.
 
 ## Channel-specific styles
 

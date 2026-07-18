@@ -1,5 +1,5 @@
 ---
-title: "Guide XML: Channel Listings and Program Data"
+title: "Guide XML: Structure, Timeslots, and Program Listings"
 sidebarTitle: "Guide XML"
 description: "Understand the guide.xml data layer — its structure, how it's fetched at startup, and how Channel12 reads channels, listings, notices, and ads from it."
 ---
@@ -27,7 +27,7 @@ document.addEventListener('youtubeReady', () => {
 });
 ```
 
-After this point `window.guideData` is available to any code in the page. Channel classes receive it as the `guideData` constructor argument and query it directly.
+After this point `window.guideData` is available to any code in the page. Channel classes receive `guideData` as a constructor argument (stored as `this.guideData`), but in practice `Channel12.show()` reads the global `guideData` variable directly rather than using `this.guideData`.
 
 <Note>
   The channel launched at startup is the `<channel>` element that carries **both** the `watchable` and `default` attributes. In the default `guide.xml` that is channel 12 (`PRV`). Removing either attribute from that element will prevent the simulator from loading a default channel.
@@ -51,7 +51,7 @@ The root `<guide>` element contains three kinds of children:
 
 ### `<videos>`
 
-Reserved for future use. Currently holds one `<video>` element with an `id` attribute referencing a YouTube video ID.
+Reserved for future use. Currently holds one `<video>` element with an `id` attribute referencing a YouTube video ID, but no channel class reads from this section at runtime. `Channel12` hardcodes its video ID (`9NSVU4Gv_wA`) directly in `script.js` rather than sourcing it from the XML.
 
 ```xml
 <videos>
@@ -203,13 +203,13 @@ $(ch.find('notice')).each((i, notice) => {
 Example XML that produces a notice row:
 
 ```xml
-<channel number="25" name="HBOW02">
-    <notice>Home Terminal (converter) needed in order to receive Premium Services and Pay Per View</notice>
-    <listing timeslot="18" type="movie" rating="PG-13" …>Home Fries …</listing>
+<channel number="3" name="KCBS">
+    <notice>The Greenhill County public offices will be closed to the public Monday, May 3, 1999 for renovation.</notice>
+    <listing timeslot="19" type="1" data2="22" data3="0" data4="0">News</listing>
 </channel>
 ```
 
-Premium cable channels in the default guide (HBO, Showtime, MAX) use notices to display subscription information.
+Channels in the default guide use notices to display public announcements or other informational messages above the channel row.
 
 ---
 
@@ -252,12 +252,9 @@ Below is an abbreviated but complete slice of `guide.xml` showing each element t
     </listing>
   </channel>
 
-  <!-- Premium channel with a subscription notice -->
-  <channel number="26" name="HBO206">
-    <listing timeslot="19" type="movie" rating="PG-13" data2="1." data3="." data4=".">
-      Scrooged" (1988) Bill Murray, Karen Allen. (1 hr 41 min)
-    </listing>
-    <notice>Get our HBO Value Package for only $10.95 per month. Call (800)555-9485.</notice>
+  <!-- Notice-only entry — no channel row rendered, only the notice text -->
+  <channel noticeonly="noticeonly">
+    <notice>TS99 Networks, Inc</notice>
   </channel>
 
 </guide>

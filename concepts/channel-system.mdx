@@ -1,7 +1,7 @@
 ---
-title: "Channel System: Lifecycle Hooks and Extensibility"
+title: "Channel System: Lifecycle Hooks and Channel Extensibility"
 sidebarTitle: "Channel System"
-description: "Explore the Channel base class lifecycle hooks and learn how Channel12 extends them to build the Prevue-style program guide with live clock and ad rotation."
+description: "Explore the Channel base class lifecycle hooks and learn how Channel12 extends them to build the Prevue-style program guide with live clock and ad panels."
 ---
 
 Television Simulator '99 uses an extensible channel architecture where every channel is an ES6 class that inherits from a common `Channel` base. The base class handles shared concerns — container management, timer tracking, and teardown — while subclasses override lifecycle hooks to build their own UI. Adding a new channel means writing one class and registering it in the `TV` constructor; the rest of the framework picks it up automatically.

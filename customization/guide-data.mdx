@@ -1,14 +1,14 @@
 ---
-title: "Customizing Channel Listings in guide.xml"
+title: "Customizing Program Listings with guide.xml Data File"
 sidebarTitle: "Guide Data"
-description: "A complete reference for data/guide.xml — add channels, program listings, movie entries, scrolling ads, and notice banners to the Prevue-style guide grid."
+description: "Complete reference for data/guide.xml — add channels, listings, movie entries, scrolling ads, and notice banners to the Prevue-style guide grid."
 ---
 
 `data/guide.xml` is the single source of truth for every piece of program data in Television Simulator '99. It drives the channel grid displayed in the Channel 12 Prevue-style guide, controls which channels are watchable and which one loads on startup, supplies the rotating ad copy shown in the left panel, and injects red notice banners for special announcements. All of this is parsed at startup by a jQuery AJAX call in `tv.js` and stored in `window.guideData` for the entire session.
 
 ## File location
 
-```
+```text
 data/guide.xml
 ```
 
@@ -20,7 +20,7 @@ The file follows a straightforward hierarchy: a root `<guide>` element contains 
 <?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
 <guide>
   <videos>
-    <video id="YOUTUBE_VIDEO_ID" />
+    <video id="oemoqEuJdFE" />
   </videos>
   <ads>
     <ad duration="30">
@@ -36,6 +36,10 @@ The file follows a straightforward hierarchy: a root `<guide>` element contains 
   </channel>
 </guide>
 ```
+
+<Note>
+The `<videos>` block is present in the XML file but **Channel 12 does not read from it**. The Channel 12 class hardcodes its YouTube video ID directly in its `show()` method (`videoId: '9NSVU4Gv_wA'`). If you build a custom channel that reads `<video>` entries from the guide data, you can populate this block and query it via `guideData.find('video')` — but no channel in the default codebase currently does so.
+</Note>
 
 ## Channel element
 
@@ -60,7 +64,7 @@ Each `<channel>` element represents one row in the guide grid. The attributes th
 | Attribute | Required | Description |
 |---|---|---|
 | `timeslot` | ✅ | Half-hour index from midnight. See the [timeslot reference table](#timeslot-reference) below. |
-| `type` | — | `"1"` for a regular programme. `"movie"` renders the cell with a blue gradient background (`$blue-gradient` in the SCSS). Any other value is treated as a regular listing. |
+| `type` | — | Controls cell appearance. Only `"movie"` has special treatment: it renders the cell with a blue gradient background (`$blue-gradient` in the SCSS). All other values — including `"1"`, `"9"`, and `".5"` as used throughout the shipped `guide.xml` — render as plain listing cells with no visual distinction. |
 | `rating` | — | Content rating string displayed as-is in the guide, e.g. `G`, `TV-PG`, `TV-MA`, `R`, `PG-13`. |
 | `continuous` | — | Set to `"continuous"` to signal that the show spans multiple timeslots. The guide logic uses `getFirstListing()` to walk backwards from the current timeslot, so a continuous show will fill cells that have no explicit listing of their own. |
 

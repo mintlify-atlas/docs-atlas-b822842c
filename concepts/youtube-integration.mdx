@@ -1,7 +1,7 @@
 ---
-title: "YouTube Integration with the IFrame API"
+title: "YouTube Integration: IFrame API, Players, and Mute Control"
 sidebarTitle: "YouTube Integration"
-description: "Learn how Television Simulator '99 loads the YouTube IFrame API, creates background video players in channels, and routes mute control through the YouTubeApi helper."
+description: "How TV Simulator '99 loads the YouTube IFrame API, instantiates background video players in channels, and routes mute control through the YouTubeApi class."
 ---
 
 Every watchable channel in Television Simulator '99 plays a background video sourced from YouTube. This approach lets the simulator reuse publicly available archival footage — such as the 90s commercial compilation on Channel 12 — without bundling large video files. The YouTube IFrame Player API manages playback; a thin `YouTubeApi` helper class wraps its methods; and the `TV` class ties mute state to the on-screen overlay so the viewer always knows when audio is silenced.
@@ -120,7 +120,7 @@ The `YouTubeApi` class in `youtube-ctrl.js` is a thin wrapper around the `YT.Pla
     ```
   </Card>
   <Card title="toggleMuteVideo(player)" icon="volume-xmark">
-    Checks the current mute state with `player.isMuted()`. If muted, calls `player.unMute()`; otherwise calls `player.mute()`. Returns `true` if the video is **now** muted after the toggle.
+    Checks the current mute state with `player.isMuted()`. If muted, calls `player.unMute()`; otherwise calls `player.mute()`. Returns `!player.isMuted()` evaluated immediately after the mute/unmute call. `TV.toggleMute()` stores this value as `this.muted` and shows the `MUTING` overlay when it is `true`.
 
     ```javascript
     static toggleMuteVideo(player) {

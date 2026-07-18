@@ -1,7 +1,7 @@
 ---
 title: "TV Class API Reference for Television Simulator '99"
 sidebarTitle: "TV Class"
-description: "Complete API reference for the TV class: constructor parameters, instance properties, and all methods including startUp, showChannel, and mute controls."
+description: "TV class API reference: constructor defaults, instance properties, and all methods including startUp, showChannel, mute controls, and viewport scaling."
 ---
 
 The `TV` class is the top-level controller for Television Simulator '99. Defined in `js/core/tv.js`, it owns the application lifecycle: it bootstraps the YouTube IFrame API, fetches `data/guide.xml`, manages channel transitions, handles viewport scaling, and exposes mute controls. Every page load creates exactly one `TV` instance and calls `startUp()` on it.
@@ -101,10 +101,10 @@ Delegates to `YouTubeApi.toggleMuteVideo(this.channel.player)` and stores the re
 tv.mute(): void
 ```
 
-Calls `toggleMute()` then `afterMute()`. Intended to ensure mute is active regardless of current state.
+Calls `this.toggleMute(true)` then `this.afterMute()`.
 
 <Note>
-  The current implementation calls `this.toggleMute(true)` but `toggleMute` ignores its argument — the actual mute toggle always comes from `YouTubeApi.toggleMuteVideo`. Use this method when you need to guarantee a muted state at a known point in the lifecycle.
+  `toggleMute()` does not accept or use a boolean argument — it always delegates to `YouTubeApi.toggleMuteVideo`, which simply toggles the current state. As a result, `mute()` and `unmute()` both behave identically to calling `toggleMute()` directly. Neither method guarantees a specific final mute state; they simply flip whatever the current state is and call `afterMute()` a second time.
 </Note>
 
 ---
@@ -115,7 +115,7 @@ Calls `toggleMute()` then `afterMute()`. Intended to ensure mute is active regar
 tv.unmute(): void
 ```
 
-Calls `toggleMute()` then `afterMute()`. Mirrors `mute()` for the unmuted direction.
+Calls `this.toggleMute(false)` then `this.afterMute()`. See the note on `mute()` — the boolean argument is ignored by `toggleMute()`, so this behaves identically to `mute()`.
 
 ---
 
@@ -138,6 +138,10 @@ tv.handleResize(): void
 Recalculates the CSS `transform: scale()` value applied to `.tv` so the simulator fits the current viewport. Called on construction via `startUp()` and on every `window.resize` event (desktop only).
 
 The scale factor is `Math.min(width / this.maxWidth, height / this.maxHeight)`. If both viewport dimensions are at or above the maximums, the transform is cleared entirely so the TV renders at its native size.
+
+<Note>
+  The early-exit condition in the source reads `this.height >= this.maxHeight` — `this.height` is never defined on the instance, so the check always fails, meaning the transform is never cleared when the viewport is large enough. This is a known bug in the source. The scale calculation itself (`height` variable from `$window.height()`) is unaffected.
+</Note>
 
 <Note>
   On mobile devices, `startUp()` skips registering the resize listener and adding scanlines, so `handleResize` is called once at startup but never again. This is intentional — the scanline overlay and continuous resize calculations are expensive on mobile hardware.

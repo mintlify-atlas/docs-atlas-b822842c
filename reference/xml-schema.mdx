@@ -1,7 +1,7 @@
 ---
 title: "guide.xml Schema Reference for Program Listings"
 sidebarTitle: "XML Schema"
-description: "Complete reference for every element and attribute in the guide.xml format used by Television Simulator '99, including channels, listings, ads, notices, and timeslot mapping."
+description: "Reference for every element and attribute in guide.xml: channels, listings, ads, notices, the timeslot-to-time mapping table, and complete schema example."
 ---
 
 `data/guide.xml` is the data layer for the entire simulator. Every channel entry, program listing, advertisement, and station notice that appears in the on-screen guide grid is driven by this single XML file. `TV.startUp()` fetches it via `$.ajax` after the YouTube IFrame API is ready, parses it with `$.parseXML`, and stores the result in `window.guideData`. Channel implementations query this document using jQuery's `.find()` to render their UI.
@@ -26,13 +26,17 @@ The document root. All other elements are children or descendants of `<guide>`.
 </videos>
 ```
 
-Contains one or more `<video>` elements. Each `<video>` carries an `id` attribute set to a YouTube video ID. Channel12 reads the first video ID directly in its `show()` method to initialize the `YT.Player`.
+Contains one or more `<video>` elements. Each `<video>` carries an `id` attribute set to a YouTube video ID.
 
 ```xml
 <videos>
   <video id="oemoqEuJdFE" />
 </videos>
 ```
+
+<Note>
+  The `<videos>` block is present in `guide.xml` but is **not read by any channel implementation**. `Channel12` hardcodes `videoId: '9NSVU4Gv_wA'` directly in its `YT.Player` constructor and does not query `<video>` elements from `guideData`. The `<videos>` element is vestigial and reserved for future use.
+</Note>
 
 ---
 
@@ -142,7 +146,7 @@ Defines a single program entry for a channel. The element's text content is used
 </ParamField>
 
 <ParamField path="continuous" type="string">
-  When set to `"continuous"`, indicates the program runs through multiple timeslot columns without a separate listing at each boundary. `getFirstListing` will keep returning this same listing for adjacent slots, and `show()` will assign a wider `colspan` to the generated cell.
+  Present in the original Prevue Channel data format (e.g., `continuous="continuous"` on Channel 2's Hotel Information listing). `Channel12` does not implement any special rendering for this attribute — it is parsed and stored in the XML but has no effect on grid layout or cell styling in the current codebase.
 </ParamField>
 
 <ParamField path="data2">
@@ -192,7 +196,7 @@ A well-formed `guide.xml` demonstrating all supported elements and attributes:
 <?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
 <guide>
   <videos>
-    <video id="9NSVU4Gv_wA" />
+    <video id="oemoqEuJdFE" />
   </videos>
   <ads>
     <ad duration="30">

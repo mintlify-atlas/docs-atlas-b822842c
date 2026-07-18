@@ -172,7 +172,7 @@ afterMute() {
 }
 ```
 
-`mute()` and `unmute()` are convenience wrappers that call `toggleMute` then `afterMute`. Both require that the active channel exposes a `this.player` property pointing to its `YT.Player` instance.
+`mute()` and `unmute()` each call `this.toggleMute()` (passing a boolean argument that `toggleMute` does not use) followed by a second call to `this.afterMute()`. Because `toggleMute()` already calls `afterMute()` internally, calling `mute()` or `unmute()` results in `afterMute()` running twice. Both methods require that the active channel exposes a `this.player` property pointing to its `YT.Player` instance.
 
 ## `handleResize()`
 

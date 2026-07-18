@@ -1,7 +1,7 @@
 ---
 title: "Helpers and YouTubeApi Utility Class Reference"
 sidebarTitle: "Helpers API"
-description: "Reference for all static methods on the Helpers and YouTubeApi classes used across Television Simulator '99, including mobile detection, padding, script loading, and player control."
+description: "Utility method reference for TV Simulator '99: mobile detection, left-padding strings, script injection, and YouTube player mute and playback controls."
 ---
 
 `Helpers` and `YouTubeApi` are static utility classes used throughout the simulator codebase. Neither class holds instance state — every method is `static`, so you call them directly on the class name without constructing an object. `Helpers` lives in `js/helpers/helpers.js` and provides general-purpose browser and string utilities. `YouTubeApi` lives in `js/helpers/youtube-ctrl.js` and wraps the YouTube IFrame API player methods used by channel implementations.
@@ -93,6 +93,10 @@ await Helpers.loadScript('https://www.youtube.com/iframe_api');
 ```
 
 `YouTubeApi.loadYouTubeAPI()` calls this method internally. You can also use it directly when a channel needs to load a third-party library before its `show()` logic runs.
+
+<Note>
+  The `onerror` handler in the source contains a bug: `reject(Error('Error loading ' + globalName || scriptUrl))` references `globalName`, which is not defined in scope. Due to JavaScript operator precedence this evaluates as `reject(Error('Error loading ' + undefined) || scriptUrl)`, so the rejection message will read `'Error loading undefined'` rather than the script URL. The `onload` path is unaffected.
+</Note>
 
 ---
 

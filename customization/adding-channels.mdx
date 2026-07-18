@@ -1,5 +1,5 @@
 ---
-title: "Adding a Custom Channel to Television Simulator"
+title: "Adding a Custom Channel to Television Simulator '99"
 sidebarTitle: "Adding Channels"
 description: "Learn how to create a new channel class, build its HTML layout, register it in the TV core, and wire it into guide.xml for the full Prevue experience."
 ---
@@ -77,6 +77,13 @@ class Channel5 extends Channel {
         });
     }
 
+    ready() {
+        // Called by tv.js after the fade-in animation completes.
+        // The base Channel class does NOT define ready(), so every
+        // subclass must implement this method — even if it does nothing —
+        // or the TV will throw a TypeError when it calls this.channel.ready().
+    }
+
     teardown() {
         super.teardown();
     }
@@ -144,8 +151,12 @@ When a viewer switches to your channel, the TV runs three methods in sequence:
 | Method | When it's called | What to do here |
 |---|---|---|
 | `show()` | Immediately after `layout.html` is injected into the DOM | Initialise the YouTube player, set up DOM references, start intervals |
-| `ready()` | After the fade-in animation completes (`warmupTime` ms on first load, `warmupTime / 10` on subsequent switches) | Start any animations or interactions that should only begin once the screen is fully visible |
+| `ready()` | After the fade-in animation completes (`warmupTime` ms on first load, `warmupTime / 10` on subsequent switches) | Start any animations or interactions that should only begin once the screen is fully visible. **Must be defined on every subclass** — the base `Channel` class does not provide this method and `tv.js` always calls it. |
 | `teardown()` | Before loading a different channel | Stop timers, stop playback — handled automatically by `super.teardown()` if you use `this.timeouts` and `this.intervals` |
+
+<Warning>
+The base `Channel` class does **not** define `ready()`. After the fade-in animation, `tv.js` unconditionally calls `this.channel.ready()`. If your subclass omits `ready()`, the browser will throw a `TypeError: this.channel.ready is not a function` the moment the screen finishes fading in. Always implement `ready()` — it can be empty if you have nothing to do there.
+</Warning>
 
 Always call `super.show()` at the start of `show()` and `super.teardown()` at the end of `teardown()`. The base `teardown()` in `channel.js` clears all registered timeouts and intervals, stops the YouTube player, and empties the container:
 

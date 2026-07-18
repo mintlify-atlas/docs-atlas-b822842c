@@ -27,7 +27,7 @@ The channel data lives in a single XML file (`data/guide.xml`), making it easy t
     An SCSS-driven scanline overlay, a `tv.png` bezel mask, and a CSS `scale()` transform that letterboxes the 1200 × 1000 px TV frame to fit any viewport — delivering an authentic cathode-ray look.
   </Card>
   <Card title="Extensible Channel System" icon="grid-2x2" href="/concepts/tv-class">
-    Every channel is a JavaScript class that extends the `Channel` base, with lifecycle hooks — `show()`, `ready()`, and `teardown()` — so each channel can manage its own timers and DOM independently.
+    Every channel is a JavaScript class that extends the `Channel` base, with lifecycle methods — `show()` and `teardown()` — so each channel can manage its own timers and DOM independently. The `TV` class also calls `ready()` on the channel after the fade-in completes.
   </Card>
   <Card title="XML-Driven Data" icon="code" href="/concepts/guide-xml">
     `data/guide.xml` defines every channel, listing, notice, and ad. Timeslot integers map to 30-minute blocks starting at midnight, giving you fine-grained control over what appears in the guide grid.
